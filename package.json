@@ -1,0 +1,67 @@
+{
+  "name": "dsh-desk",
+  "displayName": "桌面助手",
+  "version": "1.0.0",
+  "private": true,
+  "repository": {"type":"git","url":"git+https://github.com/EvenZ2001/dsh-desk.git"},
+  "homepage":"https://github.com/EvenZ2001/dsh-desk#readme",
+  "bugs":"https://github.com/EvenZ2001/dsh-desk/issues",
+  "keywords":["dsh-plugin","deepseek-harness","dsh","everything","windows","translation","launcher"],
+  "scripts":{"build":"node build.mjs","test":"node --test *.test.mjs *.test.cjs test/*.test.mjs"},
+  "description": "桌面快捷框、Everything 本地搜索、截图问答与划词工具",
+  "type": "module",
+  "license": "MIT",
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./bundle.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.png"
+  },
+  "files": [
+    "lib",
+    "runtime",
+    "assets",
+    "companion",
+    "selection/index.js",
+    "selection/material.js",
+    "selection/ask-seed.mjs",
+    "bundle.js",
+    "locale",
+    "cordis.patch.yml",
+    "LICENSE-*",
+    "docs",
+    "README.en.md",
+    "README.md"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.20.1",
+    "mathjax-full": "3.2.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "slots",
+        "locale"
+      ]
+    }
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

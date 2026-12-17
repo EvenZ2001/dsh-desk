@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-desk
+      name: dsh-desk
+      config: {}

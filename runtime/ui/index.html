@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <title>DSH 桌面助手</title>
+</head>
+<body data-view="panel">
+  <section id="panel" class="panel" aria-label="DSH 桌面助手">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <div class="brand-text">
+          <strong>DSH 助手</strong>
+          <button id="modelButton" class="model-button" type="button" title="选择模型">
+            <span id="modelLabel">模型</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="filesButton" type="button" aria-controls="files" aria-expanded="false" aria-keyshortcuts="Control+k" title="Everything 文件搜索（Ctrl+K）">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+          <span>搜文件</span><kbd>Ctrl K</kbd>
+        </button>
+        <button id="newChatBtn" class="icon-button" type="button" title="新对话" aria-label="新对话">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 4v12M4 10h12" />
+          </svg>
+        </button>
+        <button id="collapseBtn" class="icon-button" type="button" title="隐藏" aria-label="隐藏">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 10h12" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <section id="files" aria-label="Everything 文件搜索" hidden>
+      <div class="search-bar">
+        <label class="search-field">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+          <input id="query" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-label="Everything 搜索" aria-controls="results" aria-expanded="false" placeholder="搜索文件或文件夹">
+        </label>
+        <button id="backToChat" type="button" title="返回聊天（Esc）">返回聊天</button>
+      </div>
+      <div class="search-info">
+        <span id="searchStatus" role="status"></span>
+        <button id="retry" type="button" hidden>重试</button>
+      </div>
+      <div id="results" role="listbox" aria-label="搜索结果"></div>
+      <div id="fileActions" hidden>
+        <button type="button" data-action="open">打开<kbd>Enter</kbd></button>
+        <button type="button" data-action="reveal">定位<kbd>Ctrl+Enter</kbd></button>
+        <button type="button" data-action="copy">复制路径<kbd>Ctrl+Shift+C</kbd></button>
+      </div>
+    </section>
+
+    <div id="chatView">
+    <main id="messages" class="messages">
+      <div id="empty" class="empty">
+        <span class="empty-mark"></span>
+        <h1>有什么可以帮你？</h1>
+        <p>输入问题，或点击相机截取屏幕内容</p>
+        <div class="chips">
+          <button type="button" data-prompt="解释一下这段代码："><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 6-4 4 4 4m8-8 4 4-4 4M12 3 8 17"/></svg>解释代码</button>
+          <button type="button" data-prompt="帮我写一个正则表达式："><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3v10M8 5.5l8 5m0-5-8 5"/><circle cx="4" cy="15" r="1"/></svg>写正则</button>
+          <button type="button" data-prompt="帮我梳理一下这个问题的思路："><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14c0-3-3-3-3-7a5 5 0 0 1 10 0c0 4-3 4-3 7zM9 17h2"/></svg>梳理思路</button>
+        </div>
+      </div>
+    </main>
+
+    <div id="attachment" class="attachment" hidden>
+      <img id="attachmentImage" alt="待发送的截图">
+      <button id="removeShot" class="remove-shot" type="button" aria-label="移除截图">×</button>
+    </div>
+
+    <form id="composer" class="composer" autocomplete="off">
+      <textarea id="input" rows="1" placeholder="问我任何事…" aria-label="输入消息"></textarea>
+      <div class="composer-row">
+        <button id="shotButton" class="tool-button" type="button" title="截图提问" aria-label="截图提问">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 6.5h2.6l1.2-1.7h6.4l1.2 1.7H17v8.7H3z" />
+            <circle cx="10" cy="10.6" r="2.8" />
+          </svg>
+        </button>
+        <button id="workspace" class="target" type="button" aria-haspopup="dialog" aria-controls="picker" aria-expanded="false" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>
+          <span>项目</span>
+        </button>
+        <button id="preset" class="target" type="button" aria-haspopup="dialog" aria-controls="picker" aria-expanded="false" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17a6.8 5 0 0 1 13 0"/></svg>
+          <span>预设</span>
+        </button>
+        <span id="hotkeyHint" class="composer-hint"></span>
+        <button type="button" id="continueChat" aria-label="在完整 DSH 中继续当前对话" title="在完整 DSH 中继续当前对话" hidden><span>到 DSH 继续</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4h6v6M16 4l-8 8M6 5H4v11h11v-2"/></svg></button>
+        <button id="stopButton" class="tool-button stop-button" type="button" title="停止回答" aria-label="停止回答" hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="6" y="6" width="8" height="8" rx="1.4" />
+          </svg>
+        </button>
+        <button id="sendButton" class="send-button" type="submit" title="发送" aria-label="发送" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 15V5M5.5 9.5 10 5l4.5 4.5" />
+          </svg>
+        </button>
+      </div>
+    </form>
+    <div id="picker" role="dialog" hidden>
+      <label class="search-field">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+        <input id="filter" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="choices" autocomplete="off" spellcheck="false">
+        <kbd>Esc</kbd>
+      </label>
+      <div id="choices" role="listbox"></div>
+      <div id="noChoices" role="status" hidden>没有匹配项，试试其他关键词</div>
+    </div>
+    </div>
+
+    <div id="modelSheet" class="sheet" hidden>
+      <div class="sheet-head">
+        <strong>选择模型</strong>
+        <button id="closeSheet" class="icon-button" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="modelList" class="model-list"></div>
+    </div>
+    <dialog id="switchTarget" aria-labelledby="switchTitle" aria-describedby="switchHelp">
+      <strong id="switchTitle">切换并开始新对话？</strong>
+      <p id="switchHelp">切换项目或预设将清空快捷框中的对话。未发送的内容会保留。</p>
+      <div>
+        <button id="cancelSwitch" type="button" autofocus>取消</button>
+        <button id="confirmSwitch" type="button">切换</button>
+      </div>
+    </dialog>
+  </section>
+
+  <div class="resize-handle grip-east" data-resize="e" aria-hidden="true"></div>
+  <div class="resize-handle grip-south" data-resize="s" aria-hidden="true"></div>
+  <div class="resize-handle grip-south-east" data-resize="se" title="拖动调整大小"></div>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="format.js"></script>
+  <script src="files.js"></script>
+  <script src="picker.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
