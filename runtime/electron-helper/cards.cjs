@@ -29,19 +29,35 @@ function owner(event){
   if(!entry || event.senderFrame!==event.sender.mainFrame || event.senderFrame.url!==entry.url) throw Error('不可用的浮窗')
   return entry
 }
+// Hidden frameless windows can lose their initial Windows topmost style.
+// Raise on explicit actions only, so sibling cards can still stack normally.
+function restoreTop(card,raise=false){
+  const w=card.win
+  if(w.isDestroyed()||!w.isVisible())return
+  if(!raise&&w.isAlwaysOnTop())return
+  w.setAlwaysOnTop(true,card.pinned?'screen-saver':'floating')
+  if(raise)w.moveTop()
+}
 ipcMain.handle('deskcard:init',e=>owner(e).data)
 ipcMain.handle('deskcard:copy',(e,text)=>{owner(e);if(typeof text==='string' && text.length<2000000)require('electron').clipboard.writeText(text)})
 ipcMain.on('deskcard:control',(e,what,value)=>{
   if(!cards.has(e.sender.id)) return
   const card=owner(e),w=card.win
   if(what==='close') w.close()
-  if(what==='pin') card.pinned=value
+  if(what==='pin'){
+    card.pinned=value===true
+    // Unpin only arms outside dismissal. Avoid a native Z-order change
+    // during the click, which can itself dispatch blur on Windows.
+    card.unpinUntil=card.pinned?0:performance.now()+200
+    if(card.pinned)restoreTop(card,true)
+  }
   if(what==='fold'||what==='minimize') {
     const collapse=what==='minimize'||value
     if(collapse && !card.height) card.height=w.getSize()[1]
     w.setMinimumSize(310,collapse?44:260)
     w.setSize(w.getSize()[0],collapse?44:card.height||342)
     if(!collapse)card.height=0
+    if(card.pinned)restoreTop(card,true)
   }
 })
 function setup({offline=false}={}){
@@ -85,7 +101,19 @@ function setup({offline=false}={}){
       cards.delete(id);hosts.delete(host);card.abort.abort()
       if(card.askId && !offline) void card.send('ask/side/close',JSON.stringify({sessionId:card.askId}),AbortSignal.timeout(3000)).catch(()=>{})
     })
-    win.on('blur',()=>{if(!card.pinned&&!card.height&&!win.isDestroyed())win.close()})
+    win.on('show',()=>restoreTop(card,true))
+    win.on('always-on-top-changed',(_event,on)=>{
+      if(!on&&card.pinned)setImmediate(()=>{if(card.pinned)restoreTop(card)})
+    })
+    win.on('blur',()=>{
+      if(card.pinned)setImmediate(()=>{if(card.pinned)restoreTop(card)})
+      else if(!card.height&&!win.isDestroyed()){
+        if(performance.now()<card.unpinUntil)return
+        setImmediate(()=>{
+          if(!card.pinned&&!card.height&&!win.isDestroyed()&&!win.isFocused()&&!(performance.now()<card.unpinUntil))win.close()
+        })
+      }
+    })
     web.on('render-process-gone',()=>{if(!win.isDestroyed())win.destroy()})
     try {
       await win.loadURL(url)

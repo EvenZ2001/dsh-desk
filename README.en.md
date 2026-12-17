@@ -13,7 +13,7 @@ Select a sentence in a document, translate it, then ask how the wording changes 
 Use DSH Desktop on Windows with a configured model. The declared DSH range is `^0.3.0-rc.3`. Disable overlapping shortcuts in `dsh-float` or `dsh-floating-assistant` first. Paste the URL below into **Plugins → Add plugin**, or run this with the DSH CLI.
 
 ```powershell
-dsh plugin add https://github.com/EvenZ2001/dsh-desk/releases/download/v1.0.0/dsh-desk.tgz
+dsh plugin add https://github.com/EvenZ2001/dsh-desk/releases/download/v1.0.1/dsh-desk.tgz
 ```
 
 Enable the plugin and press **Alt + Space**. The helper downloads Electron on first use if no suitable local runtime is found. Only file search requires [Everything 1.5](https://www.voidtools.com/forum/viewforum.php?f=12).

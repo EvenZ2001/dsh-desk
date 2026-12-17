@@ -25,11 +25,11 @@
 在 DSH 的 **插件 → 添加插件** 中使用下面的安装地址。也可以在已安装 DSH CLI 的终端运行以下命令，两种方式任选一种。
 
 ```text
-https://github.com/EvenZ2001/dsh-desk/releases/download/v1.0.0/dsh-desk.tgz
+https://github.com/EvenZ2001/dsh-desk/releases/download/v1.0.1/dsh-desk.tgz
 ```
 
 ```powershell
-dsh plugin add https://github.com/EvenZ2001/dsh-desk/releases/download/v1.0.0/dsh-desk.tgz
+dsh plugin add https://github.com/EvenZ2001/dsh-desk/releases/download/v1.0.1/dsh-desk.tgz
 ```
 
 启用后按 `Alt + Space`，输入一个问题。首次启动若找不到本机 Electron，插件会联网下载运行时。文件搜索需要另外安装并运行 [Everything 1.5](https://www.voidtools.com/forum/viewforum.php?f=12)，其他功能可单独使用。

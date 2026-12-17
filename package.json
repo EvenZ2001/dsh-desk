@@ -1,13 +1,27 @@
 {
   "name": "dsh-desk",
   "displayName": "桌面助手",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "repository": {"type":"git","url":"git+https://github.com/EvenZ2001/dsh-desk.git"},
-  "homepage":"https://github.com/EvenZ2001/dsh-desk#readme",
-  "bugs":"https://github.com/EvenZ2001/dsh-desk/issues",
-  "keywords":["dsh-plugin","deepseek-harness","dsh","everything","windows","translation","launcher"],
-  "scripts":{"build":"node build.mjs","test":"node --test *.test.mjs *.test.cjs test/*.test.mjs"},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EvenZ2001/dsh-desk.git"
+  },
+  "homepage": "https://github.com/EvenZ2001/dsh-desk#readme",
+  "bugs": "https://github.com/EvenZ2001/dsh-desk/issues",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "everything",
+    "windows",
+    "translation",
+    "launcher"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test *.test.mjs *.test.cjs test/*.test.mjs"
+  },
   "description": "桌面快捷框、Everything 本地搜索、截图问答与划词工具",
   "type": "module",
   "license": "MIT",
